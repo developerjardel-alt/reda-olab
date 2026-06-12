@@ -1,0 +1,33 @@
+I will transform the current landing page into a comprehensive student dashboard as shown in the images.
+
+### 1. **Visual Style and Design System**
+*   **Colors**: I'll refine the colors to match the "RedaçãoLab" aesthetic: soft backgrounds, vibrant blue/purple accents for primary actions, and clean cards.
+*   **Typography**: Clean sans-serif (Inter/Geist).
+
+### 2. **Dashboard Layout (`src/routes/index.tsx`)**
+*   **Header/Greeting**: "Bem-vindo ao RedaçãoLab" with student stats (Aulas, Redações, Corrigidas, Metas).
+*   **Weekly Plan (`Plano da Semana`)**: A horizontal calendar-like view showing daily tasks and progress.
+*   **Performance Section (`Seu Desempenho`)**: 
+    *   Radar chart or progress bars for the 5 competencies (Norma Culta, Tema, Argumentação, Coesão, Intervenção).
+    *   Average score (e.g., 746/1000) with a "Focus Area" highlight.
+*   **Quick Access (`Acesso Rápido`)**: Grid of cards for key actions: "Assistir Aulas", "Enviar Redação", "Chat com IA", "Minhas Metas".
+*   **Recent Essays (`Redações Recentes`)**: A list showing status (Pendente/Corrigida) and dates.
+
+### 3. **Components to Create**
+*   `StatCard`: For the top statistics.
+*   `WeeklyCalendar`: For the weekly plan.
+*   `PerformanceChart`: Using Recharts (already available via `src/components/ui/chart.tsx`) to show competency levels.
+*   `QuickActionCard`: Large interactive cards with icons.
+*   `EssayListItem`: For the recent essays feed.
+
+### 4. **Implementation Details**
+*   Update `src/styles.css` to match the exact color palette from the screenshots.
+*   Refactor `src/routes/index.tsx` to include these new sections.
+*   Use `lucide-react` for icons matching the screenshots (Play, FileText, MessageSquare, Target).
+
+### Technical Details
+*   **State Management**: Use mock data initially to populate the dashboard.
+*   **UI Components**: Leverage existing Shadcn UI components like `Card`, `Progress`, `Table`, and `Badge`.
+*   **Charts**: Use `recharts` for the performance visualization.
+
+Does this dashboard layout and functionality match what you're looking for?

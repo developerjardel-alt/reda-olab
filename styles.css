@@ -1,0 +1,209 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState, useRef, useEffect } from "react";
+import { 
+  Send, 
+  Bot, 
+  User, 
+  Sparkles, 
+  RotateCcw, 
+  MoreVertical, 
+  Paperclip,
+  BrainCircuit,
+  Lightbulb,
+  BookOpen,
+  CheckCircle,
+  PenTool
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
+import { chatWithAI } from "@/lib/api/chat.functions";
+
+export const Route = createFileRoute("/chat")({
+  component: ChatPage,
+});
+
+interface Message {
+  role: "user" | "assistant";
+  content: string;
+}
+
+function ChatPage() {
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      role: "assistant",
+      content: "Olá! Sou seu assistente de redação com IA. Como posso ajudar nos seus estudos hoje? Posso analisar um tema, tirar dúvidas gramaticais ou ajudar na estruturação do seu texto."
+    }
+  ]);
+  const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const scrollContainer = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
+    if (scrollContainer) {
+      scrollContainer.scrollTop = scrollContainer.scrollHeight;
+    }
+  }, [messages]);
+
+  const handleSend = async (customMessage?: string) => {
+    const messageToSend = customMessage || input;
+    if (!messageToSend.trim() || isLoading) return;
+
+    const userMessage = messageToSend.trim();
+    if (!customMessage) setInput("");
+    
+    setMessages(prev => [...prev, { role: "user", content: userMessage }]);
+    setIsLoading(true);
+
+    try {
+      const response = await chatWithAI({
+        data: {
+          messages: [
+            ...messages.map(m => ({ role: m.role, content: m.content })),
+            { role: "user", content: userMessage }
+          ]
+        }
+      });
+
+      setMessages(prev => [...prev, { role: "assistant", content: response.content }]);
+    } catch (error: any) {
+      console.error("Chat Error:", error);
+      const errorMessage = error?.message || "Desculpe, tive um problema técnico para processar sua mensagem.";
+      setMessages(prev => [...prev, { 
+        role: "assistant", 
+        content: `${errorMessage} Poderia tentar novamente?` 
+      }]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const suggestions = [
+    { text: "Avaliar Competência 1", icon: PenTool },
+    { text: "Avaliar Competência 2", icon: BrainCircuit },
+    { text: "Repertórios a evitar", icon: Lightbulb },
+    { text: "Checklist final", icon: CheckCircle },
+  ];
+
+  return (
+    <div className="flex flex-col h-[calc(100vh-5rem)] md:h-[calc(100vh-2rem)] pt-12 max-w-5xl mx-auto px-2 sm:px-4 gap-4 pb-16 md:pb-0">
+      {/* Header do Chat */}
+      <div className="flex items-center justify-between bg-card p-4 rounded-2xl border-none shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground">
+            <Bot className="h-6 w-6" />
+          </div>
+          <div>
+            <h2 className="font-bold text-sm uppercase tracking-wider">Assistente de Redação</h2>
+            <div className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Online agora</span>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" onClick={() => setMessages([messages[0]])}>
+            <RotateCcw className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="icon">
+            <MoreVertical className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Área de Mensagens */}
+      <Card className="flex-1 flex flex-col border-none bg-card/40 backdrop-blur-sm overflow-hidden relative">
+        <ScrollArea className="flex-1 p-2 sm:p-4 h-full" ref={scrollAreaRef}>
+          <div className="space-y-6">
+            {messages.map((m, i) => (
+              <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div className={`flex gap-2 sm:gap-3 max-w-[90%] sm:max-w-[85%] ${m.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
+                  <div className={`h-8 w-8 rounded-lg shrink-0 flex items-center justify-center ${
+                    m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                  }`}>
+                    {m.role === "user" ? <User size={16} /> : <Bot size={16} />}
+                  </div>
+                  <div className={`p-4 rounded-2xl text-sm leading-relaxed ${
+                    m.role === "user" 
+                      ? "bg-primary text-primary-foreground rounded-tr-none shadow-md shadow-primary/10" 
+                      : "bg-background border rounded-tl-none"
+                  }`}>
+                    {m.content}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {isLoading && (
+              <div className="flex justify-start">
+                <div className="flex gap-3 max-w-[85%]">
+                  <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-muted-foreground">
+                    <Bot size={16} />
+                  </div>
+                  <div className="p-4 rounded-2xl bg-background border rounded-tl-none">
+                    <div className="flex gap-1">
+                      <span className="w-1.5 h-1.5 bg-muted-foreground/40 rounded-full animate-bounce" />
+                      <span className="w-1.5 h-1.5 bg-muted-foreground/40 rounded-full animate-bounce [animation-delay:0.2s]" />
+                      <span className="w-1.5 h-1.5 bg-muted-foreground/40 rounded-full animate-bounce [animation-delay:0.4s]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </ScrollArea>
+
+        {/* Sugestões */}
+        <div className="px-2 sm:px-4 pb-4 flex flex-wrap gap-2 justify-center max-h-32 overflow-y-auto">
+          {suggestions.map((s, i) => (
+            <Button 
+              key={i} 
+              variant="outline" 
+              size="sm" 
+              className="bg-[#ff6b00] border-none text-[10px] font-bold uppercase tracking-wider text-white rounded-full py-0 h-8 hover:bg-[#e65a00] transition-colors"
+              onClick={() => handleSend(s.text)}
+              disabled={isLoading}
+            >
+              <s.icon className="h-3 w-3 mr-2" />
+              {s.text}
+            </Button>
+          ))}
+        </div>
+      </Card>
+
+      {/* Input de Mensagem */}
+      <div className="bg-card p-3 sm:p-4 rounded-2xl border-none shadow-sm space-y-3">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground h-10 w-10">
+            <Paperclip className="h-5 w-5" />
+          </Button>
+          <div className="flex-1 relative">
+            <Input 
+              placeholder="Digite sua dúvida sobre redação..." 
+              className="bg-background border-none h-12 pr-12 text-sm"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            />
+            <Button 
+              size="icon" 
+              className={`absolute right-1 top-1 h-10 w-10 rounded-xl transition-all ${input.trim() ? "bg-primary" : "bg-muted text-muted-foreground opacity-50"}`}
+              onClick={() => handleSend()}
+              disabled={!input.trim() || isLoading}
+            >
+              <Send className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+        <div className="flex items-center justify-center gap-1.5 opacity-50">
+          <Sparkles className="h-3 w-3 text-primary" />
+          <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+            Powered by RedaçãoLab AI
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
